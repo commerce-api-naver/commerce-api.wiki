@@ -990,10 +990,10 @@ API 요청 파라미터: (파라미터) 카테고리 ID
 주문에 대한 채널상품번호(`elements[n].productId`)를 활용하여 그룹상품 및 판매옵션 조합을 식별할 수 있습니다.
 
 # 리소스
-- [API문서](https://apicenter.commerce.naver.com/ko/basic/commerce-api)
+- [API문서](https://apicenter.commerce.naver.com/docs)
 - [API 기술지원](https://github.com/commerce-api-naver)
 - [커머스API 그룹상품 가이드 (PDF, 6.7MB)](https://github.com/user-attachments/files/19359193/NAVER-Commerce-API-Group-Product.pdf)
 
 ----
 
-_(마지막 변경일: 2025년 3월 20일)_
+_(마지막 변경일: 2025년 4월 4일)_
