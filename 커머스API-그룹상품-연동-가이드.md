@@ -675,95 +675,31 @@ API 요청 파라미터: (파라미터) 카테고리 ID
 }
 ```
 
-## 카탈로그 연결
-카탈로그에 연결하면 네이버 가격비교를 이용중인 구매자가 판매 상품을 더 쉽게 찾을 수 있습니다.<br>
-그룹상품의 카탈로그 정보는 판매옵션별 '스마트스토어 원상품' 단위에서 설정합니다.<br>
-판매옵션에 따라 `modelOptionYn` 필드 값이 _true_ 인 옵션 단위로 동일 카탈로그 연결을 권장합니다.
+<!-- 2025-09-24 상품플랫폼기획 작성 내용. (이후 수정 시 기획과 논의할 것) -->
+## 모델명 등록
+상품 모델명 등록 시, 네이버의 가격비교 서비스에 노출되어 더 많은 고객에게 상품이 노출될 수 있습니다.<br>
+등록 후에는 네이버가 모델명을 기준으로 카탈로그 연결을 검토합니다.
 
-> [!IMPORTANT]
-> #### 매칭완료된 카탈로그는 수정할 수 없습니다.
-> 카탈로그 연결은 정확한 정보로 신중하게 연결하세요.
-> - [스마트스토어센터 도움말](https://help.sell.smartstore.naver.com/faq/content.help?faqId=14879)
+### 원상품 단위로 모델명 신규 등록
+아래 예시와 같이, 원상품 단위로 모델명 신규 등록이 가능합니다. 
 
-### 판매옵션 내 카탈로그 묶음 확인
-#### 사용 API: [상품] 판매 옵션 정보 조회 (`GET /v2/standard-purchase-option-guides`)
+| [판매옵션] 용량<br>(modelOptionYn: true) |  [판매옵션] 수량<br>(modelOptionYn: false) | 원상품 단위 | 모델명 |
+| --- | --- | --- | --- |
+| 1L | 6개 | 원상품 1 | 모델명 A |
+| 1L | 9개 | 원상품 2 | 모델명 A |
+| 2L | 3개 | 원상품 3 | 모델명 B |
+| 2L | 9개 | 원상품 4 | 모델명 B |
+| 2L | 12개 | 원상품 5 | 모델명 B |
+| 3L | 6개 | 원상품 6 | 모델명 C |
 
-```json
-{
-    "optionGuides": [
-        {
-            "standardPurchaseOptions": [
-                {
-                    "optionId": 51,
-                    "optionName": "용량",
-                    "modelOptionYn": true,
-                },
-                {
-                    "optionId": 71,
-                    "optionName": "수량",
-                    "modelOptionYn": false,
-                }
-            ]
-        }
-    ]
-}
+#### 커머스API 연동
+상품에 적합한 모델명을 원상품 단위로 등록할 수 있습니다.<br>
+카테고리를 기준으로 [카탈로그 조회](https://apicenter.commerce.naver.com/docs/commerce-api/current/get-model-list-product)를 통해, 등록 가능한 모델 정보를 확인할 수 있습니다.
+
+사용 API : [상품] 그룹상품 등록 (POST /v2/standard-group-products) 
+- 대상 필드 : groupProduct.specificProducts.modelInfo
+
 ```
-
-> [!NOTE]
-> #### 모든 옵션명의 `modelOptionYn` 필드 값이 _false_ 일 수 있습니다.
-> 선택한 옵션 가이드(`optionGuides` 필드 배열) 단위 내 `modelOptionYn` 필드 값이 _true_ 인 옵션명이 없다면 해당 그룹상품의 모든 판매옵션별 '스마트스토어 원상품' 단위는 동일 카탈로그 ID에 연결해야 합니다.
-
-### 원상품 단위서 카탈로그 연결
-위 예시와 같은 결과라면 판매옵션 조합 중 '용량(`51`)' 항목이 같은 옵션값을 갖는 '스마트스토어 원상품' 단위 끼리 같은 카탈로그에 연결하는 것을 권장합니다.<br>
-단, 같은 옵션명(동일한 `optionId` 값)을 공유한다면 원상품별 서로 다른 카탈로그에 연결하는 것도 가능합니다.
-
-<table>
-    <tr>
-        <th><code>판매옵션</code> 용량<br><sub><i>(modelOptionYn: true)</i></sub></th>
-        <th><code>판매옵션</code> 수량<br><sub><i>(modelOptionYn: false)</i></sub></th>
-        <th>원상품 단위</th>
-        <th>카탈로그 (권장)</th>
-    </tr>
-    <tr>
-        <td>1L</td>
-        <td>6개</td>
-        <td>원상품1</td>
-        <td rowspan="2">카탈로그A</td>
-    </tr>
-    <tr>
-        <td>1L</td>
-        <td>9개</td>
-        <td>원상품2</td>
-    </tr>
-    <tr>
-        <td>2L</td>
-        <td>3개</td>
-        <td>원상품3</td>
-        <td rowspan="3">카탈로그B</td>
-    </tr>
-    <tr>
-        <td>2L</td>
-        <td>9개</td>
-        <td>원상품4</td>
-    </tr>
-    <tr>
-        <td>2L</td>
-        <td>12개</td>
-        <td>원상품5</td>
-    </tr>
-    <tr>
-        <td>3L</td>
-        <td>6개</td>
-        <td>원상품6</td>
-        <td>카탈로그C</td>
-    </tr>
-</table>
-
-#### 커머스API 연동
-판매옵션별로 구성된 스마트스토어 원상품 단위에서 '상품 모델 ID'를 입력하여 카탈로그에 연결할 수 있습니다.
-- 대상 필드: `groupProduct.specificProducts.modelInfo`
-
-```json
 {
   "groupProduct": {
       "specificProducts": [
@@ -784,19 +720,52 @@ API 요청 파라미터: (파라미터) 카테고리 ID
 }
 ```
 
-### 카탈로그 연결 확인
-판매자가 연결을 요청한 '상품 모델 ID'는 일정한 절차를 거쳐 네이버쇼핑 카탈로그에 연결됩니다.<br>
-판매 상품과 카탈로그가 정상적으로 연결된 경우 아래의 방법으로 확인할 수 있습니다.
+### 연결완료 카탈로그 조회
+▪️ 연결완료란? 네이버 내부 검수를 통해, 상품에 적합한 카탈로그가 연결된 상태를 의미합니다.<br>
+     판매자가 스마트스토어센터 또는 커머스API를 통하여 등록한 모델명과 일치하지 않을 수 있으며, 네이버 가격비교 서비스에는 연결완료된 카탈로그 기준으로 상품이 노출됩니다.<br>
+[스마트스토어센터 도움말](https://help.sell.smartstore.naver.com/faq/content.help?faqId=14879)
 
-- 이용 API:
-    - [상품] 채널 상품 조회 (`GET /v2/products/channel-products/:channelProductNo`)
-    - [상품] 원상품 조회 (`GET /v2/products/origin-products/:originProductNo`)
-- 확인하는 방법:
-    1. 대상하는 판매옵션(원상품)을 위 API로 조회합니다.
-    2. '카탈로그 연결완료 여부'를 확인합니다. (_true_: 연결됨)
-        - `originProduct.detailAttribute.naverShoppingSearchInfo.catalogMatchingYn` 필드
-    3. (참고) '연결완료된 카탈로그 ID'로 실제 연결된 카탈로그의 ID를 확인할 수 있습니다.
-        - `originProduct.detailAttribute.naverShoppingSearchInfo.matchedCatalogId` 필드
+**카탈로그 연결완료 처리는 채널상품 단위**로 이루어집니다.
+카탈로그에 연결완료된 상품은 모델명 신규 등록 또는 수정이 제한되며, 스마트스토어센터를 통해서만 새로 등록하거나 수정할 수 있습니다.
+
+#### 내 상품이 카탈로그에 연결완료 되었는지 조회하기
+사용 API : [상품] 원상품 조회 (GET /v2/products/origin-products/:originProductNo) / [상품] 채널상품 조회 (GET /v2/products/channel-products/:channelProductNo)
+
+```
+{
+  "detailAttribute": {
+    "naverShoppingSearchInfo": {
+      ...
+      "catalogMatchingYn": true
+    }
+  }
+}
+```
+
+> [!NOTE]
+> - detailAttribute.naverShoppingSearchInfo 객체 내 catalogMatchingYn 값이 true인 경우, 해당 상품은 **카탈로그에 연결완료된 상태입니다.**
+> - 스마트스토어 또는 쇼핑윈도 **두 채널 중 하나라도 카탈로그에 연결완료 된 경우 true로 반환합니다.**
+
+#### 연결완료 카탈로그 상세정보 조회
+사용 API : [상품] 원상품 조회 (GET /v2/products/origin-products/:originProductNo) / [상품] 채널상품 조회 (GET /v2/products/channel-products/:channelProductNo) 
+
+```
+{
+  "detailAttribute": {
+    "naverShoppingSearchInfo": {
+      ...
+      "catalogMatchingYn": true,
+      "matchedCatalogId": 12345678
+    }
+  }
+}
+```
+
+> [!NOTE]
+> - detailAttribute.naverShoppingSearchInfo 객체 내 catalogMatchingYn 값이 true인 경우, 연결완료된 카탈로그 ID가 함께 반환됩니다.
+> - 해당 ID를 기준으로 [카탈로그 단건 조회](https://apicenter.commerce.naver.com/docs/commerce-api/current/get-model-product)에서 상세 정보를 조회할 수 있습니다.
+
+<!-- 여기까지 -->
 
 # 그룹상품 관리
 그룹상품의 관리는 전용 API를 이용하는 것을 가장 권장합니다.
