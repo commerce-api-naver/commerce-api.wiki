@@ -976,7 +976,8 @@ API 요청 파라미터: (파라미터) 카테고리 ID
 # 리소스
 - [커머스API Docs](https://apicenter.commerce.naver.com/docs)
 - [API 기술지원](https://github.com/commerce-api-naver)
-- [커머스API 그룹상품 가이드 (PDF)](https://github.com/user-attachments/files/23093876/API-.-.API-20251023.pdf)
+- [커머스API 그룹상품 가이드 (PDF)](https://github.com/user-attachments/files/23094497/API-.-.API-20251023.pdf)
+
 
 
 ----
